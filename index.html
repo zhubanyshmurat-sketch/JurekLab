@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адамның қан айналым жүйесі — Интерактивті білім беру платформасы</title>
+  <meta name="description" content="Адамның қан айналым жүйесі, жүрек циклі, 3D жүрек моделі, үлкен және кіші қан айналым шеңберлері, қан тамырлары, аурулар профилактикасы, интерактивті тренажерлер және қорытынды тест." />
+  <meta name="theme-color" content="#E11D48" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="kk_KZ" />
+  <meta property="og:title" content="Адамның қан айналым жүйесі — CardioLab KZ" />
+  <meta property="og:description" content="Жүрек биомеханикасы, Web Audio аускультациясы, 3D жүрек моделі және интерактивті білім беру симуляторы." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Three.js for 3D Heart Module (with built-in pure WebGL/Canvas3D fallback if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+</head>
+<body>
+  <!-- Жоғарғы навигациялық панель -->
+  <header class="top-nav" id="topNav">
+    <div class="nav-container">
+      <a href="#heroSection" class="brand-logo" aria-label="Басты бетке өту">
+        <span class="brand-pulse-icon">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M16 28s-11-6.8-11-15.2C5 8.4 8.4 5 12.5 5c2.4 0 4.5 1.2 3.5 3.2C17 6.2 19.1 5 21.5 5 25.6 5 29 8.4 29 12.8 29 21.2 16 28 16 28z" fill="#E11D48"/>
+            <path d="M7 16h5l2.2-4.5 3.2 9 2.4-6 1.8 1.5H26" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">CardioLab KZ</span>
+          <span class="brand-subtitle">Қан айналым жүйесі</span>
+        </div>
+      </a>
+
+      <nav class="main-menu" id="mainMenu" aria-label="Негізгі мәзір">
+        <a href="#heroSection" class="nav-link active" data-section="heroSection">Жүрек циклі</a>
+        <a href="#anatomySection" class="nav-link" data-section="anatomySection">Анатомия</a>
+        <a href="#circulationSection" class="nav-link" data-section="circulationSection">Шеңберлер</a>
+        <a href="#heart3dSection" class="nav-link" data-section="heart3dSection">3D Жүрек</a>
+        <a href="#vesselsSection" class="nav-link" data-section="vesselsSection">Тамырлар &amp; Қан</a>
+        <a href="#medicalSection" class="nav-link" data-section="medicalSection">Медицина &amp; Медиа</a>
+        <a href="#tasksSection" class="nav-link" data-section="tasksSection">Тапсырмалар</a>
+        <a href="#authorsSection" class="nav-link" data-section="authorsSection">Авторлар</a>
+        <a href="#quizSection" class="nav-link nav-cta" data-section="quizSection">Қорытынды тест</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="progress-pill" title="Орындалған тапсырмалар мен тест нәтижесі">
+          <span class="status-dot"></span>
+          <span id="globalProgressText">Нәтиже: 0 / 6</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Мәзірді ашу">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1-МОДУЛЬ: БАСТЫ ЭКРАН ЖӘНЕ ЖҮРЕК ЦИКЛІНІҢ СИМУЛЯЦИЯСЫ -->
+    <section class="section hero-section" id="heroSection">
+      <div class="container">
+        <div class="hero-header">
+          <div class="legend-badges">
+            <span class="badge badge-arterial">
+              <span class="dot arterial-dot"></span> Артериялық қан (O₂-ге бай)
+            </span>
+            <span class="badge badge-venous">
+              <span class="dot venous-dot"></span> Веналық қан (CO₂-ге бай)
+            </span>
+            <span class="badge badge-neutral">Интерактивті EdTech Зертхана</span>
+          </div>
+          <h1 class="hero-title">Адамның қан айналым жүйесі</h1>
+          <p class="hero-lead">
+            Жүрек биомеханикасын, қақпақшалар жұмысын, газ алмасу процесін және қан тамырлары гемодинамикасын нақты уақыт режимінде зерттеңіз.
+          </p>
+        </div>
+
+        <div class="sim-grid hero-sim-grid">
+          <!-- Сол жақ: Жүрек қимасының интерактивті анимациясы -->
+          <div class="glass-card heart-sim-stage">
+            <div class="stage-top-bar">
+              <div class="live-telemetry">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">ЖСЖ (Пульс)</span>
+                  <span class="telemetry-value"><strong id="bpmReadout">72</strong> <small>соққы/мин</small></span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Цикл ұзақтығы</span>
+                  <span class="telemetry-value"><strong id="cycleDurationReadout">0.83</strong> <small>сек</small></span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Қан қысымы (есептік)</span>
+                  <span class="telemetry-value"><strong id="bpEstimateReadout">120/80</strong> <small>мм с.б.</small></span>
+                </div>
+              </div>
+              <div class="stage-Quick-actions">
+                <button class="btn btn-sound" id="toggleAudioBtn" type="button">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <path id="soundWavePath1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path id="soundWavePath2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                  <span id="audioBtnLabel">Жүрек соғысын тыңдау</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- SVG Жүрек қимасы (Камералар + Қақпақшалар + Ағын бағыттары) -->
+            <div class="heart-svg-wrapper" id="heartCycleStage">
+              <!-- JS арқылы толық интерактивті SVG жүрек қимасы ендіріледі -->
+            </div>
+
+            <!-- Төменгі бөлік: Нақты уақыттағы ЭКГ мониторы -->
+            <div class="ecg-bar">
+              <div class="ecg-info">
+                <span class="ecg-tag">ЭКГ (II тіркеме)</span>
+                <span class="ecg-wave-label" id="ecgWaveReadout">P-QRS-T кешені</span>
+              </div>
+              <canvas id="ecgCanvas" width="680" height="76" aria-label="Электрокардиограмма сызбасы"></canvas>
+            </div>
+          </div>
+
+          <!-- Оң жақ: Басқару панелі және Жүрек циклінің фазалары -->
+          <div class="sim-controls-column">
+            <div class="glass-card control-panel-card">
+              <div class="card-header-row">
+                <h2 class="card-title">Жүрек жұмысын басқару</h2>
+                <button class="btn btn-sm btn-outline" id="cyclePlayPauseBtn" type="button">Кідірту</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <label for="bpmSlider">Жүрек соғу жиілігі (Пульс)</label>
+                  <span class="mono-badge" id="bpmBadge">72 соққы/мин</span>
+                </div>
+                <input type="range" id="bpmSlider" min="60" max="180" value="72" step="1" class="med-slider" />
+                <div class="slider-ticks">
+                  <span>60 (Тыныштық)</span>
+                  <span>100</span>
+                  <span>140 (Жүктеме)</span>
+                  <span>180 (Макс.)</span>
+                </div>
+              </div>
+
+              <div class="preset-chips" aria-label="Физиологиялық режимдер">
+                <button type="button" class="chip active" data-bpm="72">Тыныштық (72)</button>
+                <button type="button" class="chip" data-bpm="98">Жеңіл жүріс (98)</button>
+                <button type="button" class="chip" data-bpm="138">Жүгіру (138)</button>
+                <button type="button" class="chip" data-bpm="172">Спринт (172)</button>
+              </div>
+
+              <div class="toggle-row">
+                <label class="switch-label" for="slowMoToggle">
+                  <div>
+                    <strong>Баяулатып зерттеу режимі (0.25x)</strong>
+                    <small>Қақпақшалардың ашылып-жабылуын анық бақылау</small>
+                  </div>
+                  <input type="checkbox" id="slowMoToggle" />
+                  <span class="custom-switch"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Ағымдағы фаза және қақпақшалар күйі -->
+            <div class="glass-card phase-inspector-card">
+              <div class="phase-header">
+                <span class="phase-step-tag" id="currentPhaseIndex">1-кезең / 3</span>
+                <span class="heart-tone-badge" id="heartToneBadge">Дыбыс: І және ІІ тон</span>
+              </div>
+              <h3 class="phase-name" id="currentPhaseTitle">Жүрекшелердің систоласы</h3>
+              <p class="phase-desc" id="currentPhaseDesc">
+                Оң және сол жүрекшелер жиырылып, қан ашық жақтаулы қақпақшалар арқылы қарыншаларға толық құйылады.
+              </p>
+
+              <!-- 3 фазалық уақыт шкаласы -->
+              <div class="phase-timeline" id="phaseTimeline">
+                <div class="phase-seg seg-atrial active" data-phase="0">
+                  <span class="seg-title">І. Жүрекше систоласы</span>
+                  <span class="seg-time" id="timePhase0">0.10 с</span>
+                </div>
+                <div class="phase-seg seg-vent" data-phase="1">
+                  <span class="seg-title">ІІ. Қарынша систоласы</span>
+                  <span class="seg-time" id="timePhase1">0.30 с</span>
+                </div>
+                <div class="phase-seg seg-diastole" data-phase="2">
+                  <span class="seg-title">ІІІ. Жалпы диастола</span>
+                  <span class="seg-time" id="timePhase2">0.43 с</span>
+                </div>
+              </div>
+
+              <!-- Қақпақшалар күйінің кестесі -->
+              <div class="valves-status-grid">
+                <div class="valve-pill" id="valveTricuspidCard">
+                  <span class="valve-label">Үш жақтаулы қақпақша</span>
+                  <span class="valve-state open" id="stateTricuspid">Ашық</span>
+                </div>
+                <div class="valve-pill" id="valveMitralCard">
+                  <span class="valve-label">Қос жақтаулы (митральды)</span>
+                  <span class="valve-state open" id="stateMitral">Ашық</span>
+                </div>
+                <div class="valve-pill" id="valveSemilunarCard">
+                  <span class="valve-label">Жарты ай тәрізді (қолқа/өкпе)</span>
+                  <span class="valve-state closed" id="stateSemilunar">Жабық</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-МОДУЛЬ: ЖҮРЕКТІҢ ИНТЕРАКТИВТІ АНАТОМИЯЛЫҚ СХЕМАСЫ -->
+    <section class="section" id="anatomySection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">2-модуль • Топографиялық кардиоанатомия</span>
+          <h2 class="section-title">Жүректің интерактивті анатомиялық схемасы</h2>
+          <p class="section-subtitle">
+            Схемадағы кез келген камераны, қан тамырын немесе қақпақша нүктесін басып, оның құрылысын, қан түрін және физиологиялық қызметін ашыңыз.
+          </p>
+        </div>
+
+        <div class="anatomy-layout">
+          <div class="glass-card anatomy-diagram-card">
+            <div class="diagram-toolbar">
+              <span class="toolbar-hint">Нүктені немесе тізімдегі бөлікті таңдаңыз (10 анатомиялық аймақ)</span>
+              <div class="filter-pills">
+                <button type="button" class="mini-pill active" data-anat-filter="all">Барлығы</button>
+                <button type="button" class="mini-pill" data-anat-filter="chambers">4 Камера</button>
+                <button type="button" class="mini-pill" data-anat-filter="vessels">Тамырлар</button>
+                <button type="button" class="mini-pill" data-anat-filter="valves">Қақпақшалар</button>
+              </div>
+            </div>
+            <div class="anatomy-svg-container" id="anatomyMapContainer">
+              <!-- Интерактивті анатомиялық SVG картасы JS арқылы салынады -->
+            </div>
+          </div>
+
+          <div class="anatomy-details-column">
+            <div class="glass-card anatomy-detail-card" id="anatomyDetailCard">
+              <div class="detail-top">
+                <span class="blood-type-badge venous" id="anatBloodBadge">Веналық қан (CO₂)</span>
+                <span class="anat-latin" id="anatLatin">Atrium dextrum</span>
+              </div>
+              <h3 class="anat-title" id="anatTitle">Оң жүрекше</h3>
+              <p class="anat-description" id="anatDescription">
+                Жоғарғы және төменгі қуыс веналардан, сондай-ақ жүректің өзіндік тәждік синусынан көмірқышқыл газына қаныққан веналық қанды қабылдайтын жоғарғы оң жақ камера.
+              </p>
+              <div class="anat-metrics-grid">
+                <div class="anat-metric">
+                  <span class="metric-k">Негізгі қызметі</span>
+                  <span class="metric-v" id="anatFunction">Веналық қанды жинап, оң қарыншаға айдау + синустық түйін (пейсмейкер) орналасқан</span>
+                </div>
+                <div class="anat-metric">
+                  <span class="metric-k">Қабырға қалыңдығы / Қысым</span>
+                  <span class="metric-v" id="anatPressure">Миокард қалыңдығы ~2–3 мм • Қысымы: 3–8 мм с.б.</span>
+                </div>
+              </div>
+              <div class="anat-flow-box" id="anatFlowBox">
+                <strong>Қан бағыты:</strong> Қуыс веналар → Оң жүрекше → Үш жақтаулы қақпақша → Оң қарынша
+              </div>
+            </div>
+
+            <!-- Тез таңдау тізімі -->
+            <div class="glass-card anatomy-quick-list" id="anatomyQuickList" aria-label="Жүрек бөліктерінің тізімі">
+              <!-- JS арқылы толтырылады -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-МОДУЛЬ: ҮЛКЕН ЖӘНЕ КІШІ ҚАН АЙНАЛЫМ ШЕҢБЕРЛЕРІ -->
+    <section class="section section-alt" id="circulationSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">3-модуль • Гемодинамика және газ алмасу</span>
+          <h2 class="section-title">Үлкен және кіші қан айналым шеңберлері</h2>
+          <p class="section-subtitle">
+            Эритроциттердің жүректен өкпеге (газ алмасу арқылы көктен қызылға айналуы) және барлық мүшелерге (оттегіні беріп, қайтадан веналық қанға айналуы) қозғалысын бақылаңыз.
+          </p>
+        </div>
+
+        <div class="circulation-layout">
+          <div class="glass-card circulation-canvas-card">
+            <div class="circ-controls-bar">
+              <div class="circ-filter-group" role="group" aria-label="Қан айналым шеңберін сүзу">
+                <button type="button" class="btn-filter active" data-circuit="all">Барлығы</button>
+                <button type="button" class="btn-filter" data-circuit="systemic">Үлкен шеңбер</button>
+                <button type="button" class="btn-filter" data-circuit="pulmonary">Кіші шеңбер</button>
+              </div>
+              <div class="circ-right-controls">
+                <label class="speed-inline">
+                  <span>Жылдамдық:</span>
+                  <input type="range" id="circSpeedSlider" min="0.4" max="2.5" step="0.1" value="1" class="med-slider-sm" />
+                </label>
+                <button type="button" class="btn btn-sm btn-primary" id="circPlayPauseBtn">Пауза</button>
+              </div>
+            </div>
+
+            <div class="circulation-stage-wrap">
+              <canvas id="circulationCanvas" width="820" height="580" aria-label="Үлкен және кіші қан айналым шеңберлерінің анимациясы"></canvas>
+            </div>
+          </div>
+
+          <div class="circulation-info-column">
+            <div class="glass-card circuit-explainer-card" id="pulmonaryInfoCard">
+              <div class="circuit-badge-row">
+                <span class="circuit-tag tag-pulm">Кіші (өкпелік) шеңбер</span>
+                <span class="circuit-time">~4–5 секунд</span>
+              </div>
+              <h3>Өкпедегі газ алмасу жолы</h3>
+              <ol class="route-steps">
+                <li><strong>Оң қарыншадан</strong> веналық қан (CO₂) <em>өкпе артериясына</em> айдалады.</li>
+                <li><strong>Өкпе альвеолаларының капиллярларында</strong> диффузия жүреді: CO₂ ауаға шығып, O₂ гемоглобинмен байланысады (көк → қызыл).</li>
+                <li>Оттегіге қаныққан артериялық қан <strong>4 өкпе венасы</strong> арқылы <strong>сол жүрекшеге</strong> құйылады.</li>
+              </ol>
+            </div>
+
+            <div class="glass-card circuit-explainer-card" id="systemicInfoCard">
+              <div class="circuit-badge-row">
+                <span class="circuit-tag tag-syst">Үлкен (жүйелік) шеңбер</span>
+                <span class="circuit-time">~20–23 секунд</span>
+              </div>
+              <h3>Мүшелер мен ұлпаларды қоректендіру</h3>
+              <ol class="route-steps">
+                <li><strong>Сол қарыншадан</strong> артериялық қан (O₂) ең ірі тамыр — <em>қолқаға (аортаға)</em> жоғары қысыммен шығады.</li>
+                <li>Артериялар миға, ішкі мүшелерге және бұлшықет капиллярларына тармақталып, жасушаларға <strong>O₂ мен қоректік заттарды</strong> береді (қызыл → көк).</li>
+                <li>Веналық қан <strong>жоғарғы және төменгі қуыс веналар</strong> арқылы <strong>оң жүрекшеге</strong> оралады.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-МОДУЛЬ: ИНТЕРАКТИВТІ 3D ЖҮРЕК МОДЕЛІ -->
+    <section class="section" id="heart3dSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">4-модуль • Кеңістіктік WebGL / Three.js визуализация</span>
+          <h2 class="section-title">Интерактивті 3D жүрек моделі</h2>
+          <p class="section-subtitle">
+            Модельді тінтуірмен (немесе сенсормен) 360° бұрышқа айналдырып, дөңгелекшемен жақындатып, негізгі анатомиялық маркерлерді зерттеңіз.
+          </p>
+        </div>
+
+        <div class="heart3d-layout">
+          <div class="glass-card heart3d-viewport-card">
+            <div class="viewport3d-toolbar">
+              <div class="toolbar-left">
+                <button type="button" class="btn btn-sm btn-outline active" id="btn3dAutoRotate">Авто-айналдыру</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btn3dWireframe">Қаңқалық режим</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btn3dTogglePins">Маркерлерді көрсету</button>
+              </div>
+              <div class="toolbar-zoom">
+                <button type="button" class="icon-btn" id="btn3dZoomIn" title="Жақындату (+)">+</button>
+                <button type="button" class="icon-btn" id="btn3dZoomOut" title="Алыстату (−)">−</button>
+                <button type="button" class="btn btn-sm btn-outline" id="btn3dReset">Қалпына келтіру</button>
+              </div>
+            </div>
+
+            <div class="viewport3d-container" id="heart3dContainer">
+              <!-- Three.js WebGL Canvas осында қосылады -->
+              <div class="pins3d-overlay" id="pins3dOverlay"></div>
+              <div class="gesture-hint">Тінтуірдің сол жақ батырмасымен 360° айналдырыңыз • Дөңгелекшемен масштабтаңыз</div>
+            </div>
+          </div>
+
+          <div class="heart3d-sidebar">
+            <div class="glass-card marker3d-info-card">
+              <span class="section-eyebrow">Таңдалған 3D бөлім</span>
+              <h3 id="marker3dTitle">Қолқа доғасы (Arcus aortae)</h3>
+              <span class="blood-type-badge arterial" id="marker3dBadge">Артериялық қан (O₂)</span>
+              <p id="marker3dDesc">
+                Сол қарыншадан шығып, жоғары көтеріліп, артқа және солға қарай доға жасайтын адам ағзасындағы ең ірі артериялық қан тамыры. Одан бас пен қолдарды қанмен қамтамасыз ететін 3 ірі магистраль тарайды.
+              </p>
+              <div class="marker3d-list" id="marker3dList">
+                <!-- JS арқылы 3D маркер батырмалары жасалады -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-МОДУЛЬ: ҚАН ТАМЫРЛАРЫН САЛЫСТЫРУ ЖӘНЕ ҚАННЫҢ ҚҰРАМЫ -->
+    <section class="section section-alt" id="vesselsSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">5-модуль • Гистология және гематология</span>
+          <h2 class="section-title">Қан тамырлары және қанның құрамы</h2>
+          <p class="section-subtitle">
+            Артерия, вена және капилляр қабырғаларының қабаттарын, қақпақшаларын, қан ағысының жылдамдығын және қанның формалы элементтерін салыстырыңыз.
+          </p>
+        </div>
+
+        <!-- 5А: Қан тамырларын интерактивті салыстыру -->
+        <div class="glass-card vessels-module-card">
+          <div class="module-subhead">
+            <div>
+              <h3>Қан тамырларының құрылысы мен гемодинамикасы</h3>
+              <p>Тамыр түрін ауыстырып, қабырға қалыңдығын және ішіндегі жасушалар қозғалысын көріңіз</p>
+            </div>
+            <div class="vessel-tabs" role="tablist">
+              <button type="button" class="vessel-tab active" data-vessel="artery">Артерия</button>
+              <button type="button" class="vessel-tab" data-vessel="vein">Вена</button>
+              <button type="button" class="vessel-tab" data-vessel="capillary">Капилляр</button>
+            </div>
+          </div>
+
+          <div class="vessel-explorer-grid">
+            <div class="vessel-visual-pane">
+              <div class="vessel-cross-svg" id="vesselCrossSvg">
+                <!-- Қабырға қабаттарының көлденең қимасы (SVG) -->
+              </div>
+              <div class="vessel-flow-box">
+                <div class="flow-caption-row">
+                  <span id="vesselFlowLabel">Бойлық қимадағы қан ағысы (Пульстік жоғары жылдамдық)</span>
+                  <span class="mono-badge" id="vesselSpeedBadge">0.5 м/с</span>
+                </div>
+                <canvas id="vesselFlowCanvas" width="520" height="145" aria-label="Тамыр ішіндегі қан жасушаларының ағысы"></canvas>
+              </div>
+            </div>
+
+            <div class="vessel-specs-pane">
+              <h4 id="vesselTitle">Артерия (Arteria)</h4>
+              <p id="vesselSummary">
+                Қанды жүректен мүшелер мен ұлпаларға жоғары қысыммен алып баратын қалың әрі серпімді қабырғалы тамырлар.
+              </p>
+
+              <div class="layer-bars">
+                <div class="layer-bar-item">
+                  <div class="layer-bar-top">
+                    <span>Сыртқы дәнекер қабаты (Адвентиция)</span>
+                    <strong id="layerOuterVal">Қалың, берік</strong>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-outer" id="barOuter" style="width: 75%"></div></div>
+                </div>
+                <div class="layer-bar-item">
+                  <div class="layer-bar-top">
+                    <span>Ортаңғы бірыңғай салалы бұлшықет + серпімді талшықтар</span>
+                    <strong id="layerMidVal">Өте қалың, серпімді</strong>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-mid" id="barMid" style="width: 95%"></div></div>
+                </div>
+                <div class="layer-bar-item">
+                  <div class="layer-bar-top">
+                    <span>Ішкі эндотелий қабаты (Интима)</span>
+                    <strong id="layerInnerVal">Бір қабатты тегіс жасушалар</strong>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill fill-inner" id="barInner" style="width: 35%"></div></div>
+                </div>
+              </div>
+
+              <div class="vessel-stats-cards">
+                <div class="v-stat">
+                  <span class="v-stat-k">Қан қысымы</span>
+                  <span class="v-stat-v" id="vesselPressureVal">100–120 мм с.б.</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-stat-k">Қақпақшалар</span>
+                  <span class="v-stat-v" id="vesselValvesVal">Жоқ (тек қолқа/өкпе түбінде)</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-stat-k">Негізгі ерекшелігі</span>
+                  <span class="v-stat-v" id="vesselFeatureVal">Пульс толқынын өткізеді</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Жиынтық салыстырмалы кесте -->
+          <div class="comparison-table-wrap">
+            <table class="med-table">
+              <thead>
+                <tr>
+                  <th>Салыстыру белгісі</th>
+                  <th>Артерия</th>
+                  <th>Вена</th>
+                  <th>Капилляр</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Бағыты</strong></td>
+                  <td>Жүректен мүшелерге</td>
+                  <td>Мүшелерден жүрекке</td>
+                  <td>Артериола мен венуланы жалғайды</td>
+                </tr>
+                <tr>
+                  <td><strong>Қабырғасы</strong></td>
+                  <td>3 қабатты, бұлшықет қабаты өте қалың</td>
+                  <td>3 қабатты, жұқа әрі созылғыш</td>
+                  <td>1 қабатты эндотелий (өте жұқа)</td>
+                </tr>
+                <tr>
+                  <td><strong>Қақпақшалары</strong></td>
+                  <td>Болмайды</td>
+                  <td>Жарты ай тәрізді қалташа қақпақшалары бар</td>
+                  <td>Болмайды</td>
+                </tr>
+                <tr>
+                  <td><strong>Ағыс жылдамдығы</strong></td>
+                  <td>0.3 – 0.5 м/с (ең жоғары)</td>
+                  <td>0.1 – 0.2 м/с (орташа)</td>
+                  <td>0.0005 – 0.001 м/с (ең баяу — газ алмасу үшін)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5Ә: Қанның құрамы (Центрифуга пробиркасы + Формалы элементтер) -->
+        <div class="glass-card blood-comp-card">
+          <div class="module-subhead">
+            <div>
+              <h3>Қанның құрамы мен формалы элементтері</h3>
+              <p>Пробирка қабатын немесе компонент карточкасын басып, жасушалық құрылымын микроскоптан қараңыз</p>
+            </div>
+          </div>
+
+          <div class="blood-comp-grid">
+            <!-- Пробирка инфографикасы -->
+            <div class="centrifuge-visual">
+              <div class="test-tube" aria-label="Центрифугаланған қан үлгісі">
+                <button type="button" class="tube-layer layer-plasma active" data-blood="plasma">
+                  <span class="tube-pct">55%</span>
+                  <span class="tube-name">Плазма</span>
+                </button>
+                <button type="button" class="tube-layer layer-buffy" data-blood="leukocytes" title="Лейкоциттер мен тромбоциттер (<1%)">
+                  <span class="tube-pct">&lt;1%</span>
+                  <span class="tube-name">Лейкоциттер &amp; Тромбоциттер</span>
+                </button>
+                <button type="button" class="tube-layer layer-rbc" data-blood="erythrocytes">
+                  <span class="tube-pct">~44%</span>
+                  <span class="tube-name">Эритроциттер</span>
+                </button>
+              </div>
+              <div class="blood-selector-pills">
+                <button type="button" class="b-pill active" data-blood="plasma">Плазма (55%)</button>
+                <button type="button" class="b-pill" data-blood="erythrocytes">Эритроциттер (44%)</button>
+                <button type="button" class="b-pill" data-blood="leukocytes">Лейкоциттер (&lt;1%)</button>
+                <button type="button" class="b-pill" data-blood="thrombocytes">Тромбоциттер (&lt;1%)</button>
+              </div>
+            </div>
+
+            <!-- Микроскоптық иллюстрация + Сипаттама -->
+            <div class="blood-detail-pane">
+              <div class="microscope-box" id="bloodMicroscopeSvg">
+                <!-- Таңдалған қан компонентінің SVG микроскоптық бейнесі -->
+              </div>
+              <div class="blood-specs">
+                <div class="blood-title-row">
+                  <h4 id="bloodCompTitle">Қан плазмасы (55%)</h4>
+                  <span class="mono-badge" id="bloodNormBadge">Сұйық жасушааралық зат</span>
+                </div>
+                <p id="bloodCompDesc">
+                  Қанның сарғыш түсті мөлдір сұйық бөлігі. Құрамының 90–92%-ы су, 7–8%-ы нәруыздар (альбуминдер, глобулиндер, фибриноген), қалғаны глюкоза, аминқышқылдары, майлар, минералды тұздар (0.9% NaCl) және гормондар.
+                </p>
+                <ul class="blood-facts-list" id="bloodFactsList">
+                  <li><strong>Түзілу орны / Құрамы:</strong> Су, қан сарысуы нәруыздары және электролиттер</li>
+                  <li><strong>Тіршілік / Жаңару мерзімі:</strong> Үздіксіз су-тұз алмасуы арқылы жаңарады</li>
+                  <li><strong>Негізгі қызметі:</strong> Қоректік заттарды, гормондарды тасымалдау, гомеостаз бен осмостық қысымды сақтау</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-МОДУЛЬ: МЕДИЦИНАЛЫҚ БЛОК, ҚЫЗЫҚТЫ ДЕРЕКТЕР, БЕЙНЕ ЖӘНЕ QR-РЕСУРСТАР -->
+    <section class="section" id="medicalSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">6-модуль • Кардиология, профилактика және мультимедиа</span>
+          <h2 class="section-title">Аурулар, қызықты деректер және оқу ресурстары</h2>
+          <p class="section-subtitle">
+            Жүрек-қан тамырлары патологияларының клиникалық белгілері мен алдын алу жолдарын зерделеп, интерактивті бейнедәрістер мен QR-ресурстарды пайдаланыңыз.
+          </p>
+        </div>
+
+        <!-- 6А: Аурулар және алдын алу -->
+        <div class="diseases-wrapper">
+          <div class="disease-selector-bar" id="diseaseTabs" role="tablist">
+            <!-- JS арқылы Гипертония, Инфаркт, Атеросклероз, Инсульт, Анемия батырмалары жасалады -->
+          </div>
+
+          <div class="glass-card disease-stage-card">
+            <div class="disease-visual-col" id="diseaseVisualSvg">
+              <!-- Патологияның визуалды SVG инфографикасы -->
+            </div>
+            <div class="disease-content-col">
+              <div class="disease-head">
+                <span class="disease-icd" id="diseaseCategoryTag">Қан қысымының патологиясы</span>
+                <h3 id="diseaseTitle">Артериялық гипертония</h3>
+                <p id="diseaseLead">Артериялық қан қысымының тұрақты түрде 140/90 мм с.б. және одан жоғары көтерілуімен сипатталатын созылмалы дерт.</p>
+              </div>
+
+              <!-- Интерактивті 3 қойынды: Симптомдары — Себептері — Алдын алу -->
+              <div class="scp-tabs">
+                <button type="button" class="scp-tab active" data-scp="symptoms">Белгілері (Симптомдары)</button>
+                <button type="button" class="scp-tab" data-scp="causes">Себептері</button>
+                <button type="button" class="scp-tab" data-scp="prevention">Алдын алу</button>
+              </div>
+              <div class="scp-panel" id="diseaseScpContent">
+                <!-- JS арқылы жаңартылады -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6Ә: Қызықты биологиялық деректер -->
+        <div class="sub-block">
+          <h3 class="sub-block-title">Қан айналым жүйесі туралы қызықты деректер</h3>
+          <div class="facts-bento-grid" id="factsGrid">
+            <div class="glass-card fact-card">
+              <span class="fact-num">100 000 км</span>
+              <h4>Жер экваторынан 2,5 есе ұзын</h4>
+              <p>Ересек адамның барлық артерияларын, веналары мен капиллярларын бір сызыққа жалғаса, ұзындығы шамамен 100 мың шақырымға жетеді.</p>
+            </div>
+            <div class="glass-card fact-card">
+              <span class="fact-num">~100 000 рет</span>
+              <h4>Тәуліктік үздіксіз жиырылу</h4>
+              <p>Жүрек бір тәулікте шамамен 100 мың рет соғып, 7 000 – 8 000 литр қанды қан тамырлары арқылы айдап шығады.</p>
+            </div>
+            <div class="glass-card fact-card">
+              <span class="fact-num">25 триллион</span>
+              <h4>Эритроциттер саны</h4>
+              <p>Адам ағзасында әр секунд сайын сүйек кемігінде 2–2,5 миллион жаңа эритроцит түзіліп, ескіргендері бауыр мен көкбауырда ыдырайды.</p>
+            </div>
+            <div class="glass-card fact-card">
+              <span class="fact-num">8 мкм</span>
+              <h4>Капиллярдың микроскопиялық саңылауы</h4>
+              <p>Ең жіңішке капилляр шаш талынан 50 есе жіңішке — эритроциттер ол арқылы тек бірінің артынан бірі иіліп өтеді.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6Б: 3 кіріктірілген оқу бейнеплеері -->
+        <div class="sub-block">
+          <div class="sub-block-head">
+            <h3 class="sub-block-title">Интерактивті оқу бейнедәрістері (3 модульдік плеер)</h3>
+            <p class="sub-block-desc">Әр бейнеплеерде «Іске қосу» батырмасын басып, субтитрлі анимациялық түсіндірмені көріңіз</p>
+          </div>
+          <div class="video-players-grid" id="videoPlayersGrid">
+            <!-- JS арқылы 3 толық жұмыс істейтін анимациялық HTML5 бейнеплеері құрылады -->
+          </div>
+        </div>
+
+        <!-- 6В: 3 генерацияланған QR-код (SVG матрицасы) -->
+        <div class="sub-block">
+          <div class="sub-block-head">
+            <h3 class="sub-block-title">Қосымша ғылыми және 3D ресурстар (QR-кодтар)</h3>
+            <p class="sub-block-desc">Смартфон камерасымен сканерлеңіз немесе тікелей сілтеме арқылы ашыңыз</p>
+          </div>
+          <div class="qr-cards-grid" id="qrCardsGrid">
+            <!-- JS арқылы нақты сканерленетін 3 SVG QR-код жасалады -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-МОДУЛЬ (1-БӨЛІМ): 5 ИНТЕРАКТИВТІ ТАПСЫРМА (ТРЕНАЖЕРЛЕР) -->
+    <section class="section section-alt" id="tasksSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">7-модуль • Практикалық зертхана</span>
+          <h2 class="section-title">Интерактивті тапсырмалар мен тренажерлер (5 тапсырма)</h2>
+          <p class="section-subtitle">
+            Алған біліміңізді 5 түрлі интерактивті механика арқылы бекітіңіз: реттілікті құрастыру, сәйкестендіру, анатомиялық іздеу, клиникалық талдау және логикалық сұрыптау.
+          </p>
+        </div>
+
+        <!-- Тапсырмалар навигациясы -->
+        <div class="tasks-nav-tabs" id="tasksNavTabs" role="tablist">
+          <button type="button" class="task-tab active" data-task="1">
+            <span class="task-num">1</span> Қанның қозғалу жолы
+          </button>
+          <button type="button" class="task-tab" data-task="2">
+            <span class="task-num">2</span> Сәйкестендіру
+          </button>
+          <button type="button" class="task-tab" data-task="3">
+            <span class="task-num">3</span> Схемадан тап
+          </button>
+          <button type="button" class="task-tab" data-task="4">
+            <span class="task-num">4</span> Ситуациялық есеп
+          </button>
+          <button type="button" class="task-tab" data-task="5">
+            <span class="task-num">5</span> Артығын тап
+          </button>
+        </div>
+
+        <div class="glass-card task-workspace-card" id="taskWorkspace">
+          <!-- 1-тапсырма -->
+          <div class="task-pane active" id="taskPane1"></div>
+          <!-- 2-тапсырма -->
+          <div class="task-pane" id="taskPane2"></div>
+          <!-- 3-тапсырма -->
+          <div class="task-pane" id="taskPane3"></div>
+          <!-- 4-тапсырма -->
+          <div class="task-pane" id="taskPane4"></div>
+          <!-- 5-тапсырма -->
+          <div class="task-pane" id="taskPane5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-МОДУЛЬ (2-БӨЛІМ): ҚОРЫТЫНДЫ МУЛЬТИМЕДИАЛЫҚ ТЕСТ (10 СҰРАҚ) -->
+    <section class="section" id="quizSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Қорытынды бақылау • 10 сұрақ • Таймер және қатемен жұмыс</span>
+          <h2 class="section-title">Қорытынды мультимедиалық тест</h2>
+          <p class="section-subtitle">
+            «Адамның қан айналым жүйесі» курсы бойынша білім деңгейіңізді тексеріңіз. Соңында ұпай саны мен әр сұрақтың ғылыми талдауы көрсетіледі.
+          </p>
+        </div>
+
+        <div class="glass-card quiz-master-card" id="quizContainer">
+          <!-- JS арқылы тесттің бастау экраны, сұрақтар легі, таймер және қатемен жұмыс есебі шығарылады -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-БӨЛІМ: ЖОБА АВТОРЛАРЫ -->
+    <section class="section section-alt" id="authorsSection">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Шығармашылық-зерттеу тобы</span>
+          <h2 class="section-title">Жоба авторлары</h2>
+          <p class="section-subtitle">
+            «Адамның қан айналым жүйесі» интерактивті білім беру жобасын әзірлеген авторлық ұжым.
+          </p>
+        </div>
+
+        <div class="authors-grid">
+          <article class="glass-card author-card">
+            <div class="author-avatar avatar-arterial" aria-hidden="true">МЖ</div>
+            <div class="author-info">
+              <span class="author-role-tag">Жоба авторы</span>
+              <h3 class="author-name">Муслим Жібек</h3>
+            </div>
+          </article>
+
+          <article class="glass-card author-card">
+            <div class="author-avatar avatar-venous" aria-hidden="true">МА</div>
+            <div class="author-info">
+              <span class="author-role-tag">Жоба авторы</span>
+              <h3 class="author-name">Мақсат Алуа</h3>
+            </div>
+          </article>
+
+          <article class="glass-card author-card">
+            <div class="author-avatar avatar-arterial" aria-hidden="true">МЖ</div>
+            <div class="author-info">
+              <span class="author-role-tag">Жоба авторы</span>
+              <h3 class="author-name">Мұратқызы Жарқынай</h3>
+            </div>
+          </article>
+
+          <article class="glass-card author-card">
+            <div class="author-avatar avatar-venous" aria-hidden="true">ӨҰ</div>
+            <div class="author-info">
+              <span class="author-role-tag">Жоба авторы</span>
+              <h3 class="author-name">Өскенбай Ұлдай</h3>
+            </div>
+          </article>
+
+          <article class="glass-card author-card">
+            <div class="author-avatar avatar-arterial" aria-hidden="true">ПД</div>
+            <div class="author-info">
+              <span class="author-role-tag">Жоба авторы</span>
+              <h3 class="author-name">Парымбек Диана</h3>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>CardioLab KZ</strong> — «Адамның қан айналым жүйесі» интерактивті білім беру симуляторы
+      </div>
+      <div class="footer-meta">
+        <span>Авторлары: Муслим Жібек, Мақсат Алуа, Мұратқызы Жарқынай, Өскенбай Ұлдай, Парымбек Диана</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модульдік JavaScript файлдары -->
+  <script src="js/audio.js" defer></script>
+  <script src="js/heartSim.js" defer></script>
+  <script src="js/circulationSim.js" defer></script>
+  <script src="js/heart3d.js" defer></script>
+  <script src="js/vesselsBlood.js" defer></script>
+  <script src="js/medicalMedia.js" defer></script>
+  <script src="js/tasksQuiz.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
